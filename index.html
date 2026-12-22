@@ -8,7 +8,9 @@
 <title>RFID & Air-Tag Manager</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+ box-sizing:border-box;
+}
 
 body{
  font-family:Arial,sans-serif;
@@ -24,6 +26,7 @@ header{
 }
 
 main{
+ width:100%;
  max-width:1000px;
  margin:auto;
  padding:14px;
@@ -41,31 +44,80 @@ h2{
  margin-top:0;
 }
 
-input,textarea,button{
- font:inherit;
+/* ALL FORM FIELDS */
+
+input,
+textarea,
+button{
+ display:block;
+ font-family:Arial,sans-serif;
  font-size:16px;
- padding:12px;
- border-radius:7px;
  width:100%;
- height:46px;
+ max-width:100%;
+ min-width:0;
  margin:5px 0;
+ padding:12px;
  border:1px solid #ccd3dd;
+ border-radius:7px;
+ box-sizing:border-box;
 }
 
-input[type="date"]{
- display:block;
+/* TEXT AND DATE INPUTS */
+
+input{
  height:46px;
- min-height:46px;
- appearance:none;
- -webkit-appearance:none;
+ line-height:normal;
 }
+
+input[type="text"],
+input[type="date"]{
+ width:100%;
+ max-width:100%;
+ min-width:0;
+ height:46px;
+ box-sizing:border-box;
+}
+
+/* DATE FIELD FIX */
+
+.date-field{
+ display:block;
+ position:relative;
+ width:100%;
+ max-width:100%;
+ min-width:0;
+ overflow:hidden;
+ margin:0;
+ padding:0;
+}
+
+.date-field input[type="date"]{
+ display:block;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+ height:46px;
+ margin:5px 0;
+ padding:10px 12px;
+ border:1px solid #ccd3dd;
+ border-radius:7px;
+ font-size:16px;
+ font-family:Arial,sans-serif;
+ box-sizing:border-box;
+}
+
+/* COMMENT */
 
 textarea{
  height:80px;
+ min-height:80px;
  resize:vertical;
 }
 
+/* BUTTONS */
+
 button{
+ height:46px;
  background:#17365d;
  color:white;
  border:0;
@@ -82,6 +134,8 @@ button{
  background:#a52a2a;
  color:white;
 }
+
+/* TABLE */
 
 .tablewrap{
  overflow-x:auto;
@@ -109,8 +163,35 @@ th{
 
 .actions button{
  padding:7px;
+ height:auto;
  font-size:12px;
 }
+
+/* MOBILE */
+
+@media screen and (max-width:600px){
+
+ main{
+  padding:10px;
+ }
+
+ section{
+  padding:12px;
+ }
+
+ input,
+ textarea,
+ button,
+ .date-field,
+ .date-field input{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+ }
+
+}
+
+/* PRINT ONLY TABLE */
 
 @media print{
 
@@ -125,6 +206,7 @@ th{
  }
 
  main{
+  width:100%;
   max-width:none;
   margin:0;
   padding:0;
@@ -171,6 +253,7 @@ th{
  #rows tr{
   break-inside:avoid;
  }
+
 }
 </style>
 </head>
@@ -190,12 +273,16 @@ th{
 
 <h2>Add New Record</h2>
 
-<input id="rfid" placeholder="RFID number">
-<input id="air" placeholder="Air-Tag number">
-<input id="tattoo" placeholder="Tattoo number">
+<input id="rfid" type="text" placeholder="RFID number">
+
+<input id="air" type="text" placeholder="Air-Tag number">
+
+<input id="tattoo" type="text" placeholder="Tattoo number">
+
 <div class="date-field">
 <input id="date" type="date">
 </div>
+
 <textarea id="comment" placeholder="Comment"></textarea>
 
 <button id="add">+ Add Record</button>
@@ -212,9 +299,12 @@ Cancel Edit
 
 <h2>Search Records</h2>
 
-<input id="sr" placeholder="Search RFID">
-<input id="sa" placeholder="Search Air-Tag">
-<input id="st" placeholder="Search Tattoo">
+<input id="sr" type="text" placeholder="Search RFID">
+
+<input id="sa" type="text" placeholder="Search Air-Tag">
+
+<input id="st" type="text" placeholder="Search Tattoo">
+
 <input id="sd" type="date">
 
 <button class="secondary" id="clear">
@@ -347,8 +437,11 @@ function getVisibleRecords(){
  return records.filter(x=>
 
   String(x.rfid||'').toLowerCase().includes(r)&&
+
   String(x.air||'').toLowerCase().includes(a)&&
+
   String(x.tattoo||'').toLowerCase().includes(t)&&
+
   (!d||x.date===d)
 
  );
@@ -368,9 +461,13 @@ function render(){
  <tr>
 
  <td>${esc(x.rfid)}</td>
+
  <td>${esc(x.air)}</td>
+
  <td>${esc(x.tattoo)}</td>
+
  <td>${esc(x.date)}</td>
+
  <td>${esc(x.comment)}</td>
 
  <td class="no-print actions">
@@ -463,6 +560,7 @@ $('cancel').onclick=clearForm;
 $('rows').onclick=e=>{
 
  const id=e.target.dataset.edit;
+
  const del=e.target.dataset.del;
 
  if(id){
@@ -472,14 +570,19 @@ $('rows').onclick=e=>{
   if(!x)return;
 
   $('rfid').value=x.rfid||'';
+
   $('air').value=x.air||'';
+
   $('tattoo').value=x.tattoo||'';
+
   $('date').value=x.date||'';
+
   $('comment').value=x.comment||'';
 
   editing=id;
 
   $('add').textContent='Save Changes';
+
   $('cancel').hidden=false;
 
   window.scrollTo({
@@ -519,7 +622,7 @@ $('clear').onclick=()=>{
 
 };
 
-// EXPORT CSV - MATCHING TABLE RECORDS ONLY
+// EXPORT CSV
 
 $('csv').onclick=()=>{
 
@@ -559,6 +662,7 @@ $('csv').onclick=()=>{
  const link=document.createElement('a');
 
  link.href=url;
+
  link.download='RFID-AirTag-Table.csv';
 
  link.click();
@@ -577,23 +681,35 @@ $('print').onclick=()=>{
 
 };
 
-// INITIAL DISPLAY
-
 // REGISTER OFFLINE SERVICE WORKER
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => {
-        $('status').textContent =
-          '✓ App ready for offline use';
-      })
-      .catch(error => {
-        console.error('Offline registration failed:', error);
-      });
-  });
+if('serviceWorker' in navigator){
+
+ window.addEventListener('load',()=>{
+
+  navigator.serviceWorker.register('./sw.js')
+
+   .then(()=>{
+
+    $('status').textContent=
+     '✓ App ready for offline use';
+
+   })
+
+   .catch(error=>{
+
+    console.error(
+     'Offline registration failed:',error
+    );
+
+   });
+
+ });
+
 }
- 
+
+// INITIAL DISPLAY
+
 render();
 
 </script>
