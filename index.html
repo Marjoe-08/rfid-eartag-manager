@@ -288,14 +288,12 @@ th{
 
 }
 
-/* UNIFORM MOBILE INPUT DIMENSIONS */
+/* FORCE SEARCH DATE FIELD DIMENSIONS */
 
-@media screen and (max-width:600px){
-
- input,
- input[type="text"],
- input[type="date"],
- textarea{
+#date,
+#sd,
+#sd[type="date"],
+#sd:focus{
   display:block !important;
   width:100% !important;
   max-width:100% !important;
@@ -306,26 +304,15 @@ th{
   padding:10px 12px !important;
   margin:5px 0 !important;
   box-sizing:border-box !important;
-  font-family:Arial,sans-serif !important;
+  line-height:24px !important;
   font-size:16px !important;
   border:1px solid #ccd3dd !important;
   border-radius:7px !important;
- }
+}
 
- .date-field{
-  width:100% !important;
-  max-width:100% !important;
-  min-width:0 !important;
-  height:56px !important;
-  overflow:hidden;
- }
-
- #comment{
-  height:80px !important;
-  min-height:80px !important;
-  max-height:80px !important;
- }
-
+#sd{
+  -webkit-appearance:none;
+  appearance:none;
 }
 </style>
 </head>
