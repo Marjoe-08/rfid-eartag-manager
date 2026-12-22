@@ -562,6 +562,21 @@ $('print').onclick=()=>{
 
 // INITIAL DISPLAY
 
+// REGISTER OFFLINE SERVICE WORKER
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => {
+        $('status').textContent =
+          '✓ App ready for offline use';
+      })
+      .catch(error => {
+        console.error('Offline registration failed:', error);
+      });
+  });
+}
+ 
 render();
 
 </script>
