@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -97,6 +98,7 @@ th{
 }
 
 @media print{
+
  body{
   background:white;
   margin:0;
@@ -155,6 +157,7 @@ th{
   break-inside:avoid;
  }
 }
+
 </style>
 </head>
 
@@ -167,38 +170,62 @@ th{
 
 <main>
 
+<!-- ADD RECORD -->
+
 <section class="no-print">
+
 <h2>Add New Record</h2>
 
 <input id="rfid" placeholder="RFID number">
+
 <input id="air" placeholder="Air-Tag number">
+
 <input id="tattoo" placeholder="Tattoo number">
+
 <input id="date" type="date">
+
 <textarea id="comment" placeholder="Comment"></textarea>
 
 <button id="add">+ Add Record</button>
-<button class="secondary" id="cancel" hidden>Cancel Edit</button>
+
+<button class="secondary" id="cancel" hidden>
+Cancel Edit
+</button>
+
 </section>
 
+<!-- SEARCH RECORDS -->
+
 <section class="no-print">
+
 <h2>Search Records</h2>
 
 <input id="sr" placeholder="Search RFID">
+
 <input id="sa" placeholder="Search Air-Tag">
+
 <input id="st" placeholder="Search Tattoo">
+
 <input id="sd" type="date">
 
-<button class="secondary" id="clear">Clear Search</button>
+<button class="secondary" id="clear">
+Clear Search
+</button>
+
 </section>
+
+<!-- RECORDS TABLE -->
 
 <section id="tableSection">
 
 <h2>Records: <span id="count">0</span></h2>
 
 <div class="tablewrap">
+
 <table>
 
 <thead>
+
 <tr>
 <th>RFID</th>
 <th>Air-Tag</th>
@@ -207,24 +234,29 @@ th{
 <th>Comment</th>
 <th class="no-print">Actions</th>
 </tr>
+
 </thead>
 
 <tbody id="rows"></tbody>
 
 </table>
+
 </div>
 
 </section>
 
+<!-- EXPORT AND PRINT -->
+
 <section class="no-print">
+
 <h2>Export and Printing</h2>
 
-<button id="csv">Export CSV (Excel)</button>
+<button id="csv">
+Export CSV (Excel)
+</button>
 
-<button id="print">Print / Save as PDF</button>
-
-<button class="secondary" id="backup">
-Export JSON Backup
+<button id="print">
+Print / Save as PDF
 </button>
 
 </section>
@@ -240,7 +272,10 @@ let editing=null;
 
 const KEY='rfid_airtag_records_v1';
 
+// LOAD SAVED RECORDS
+
 try{
+
  records=JSON.parse(localStorage.getItem(KEY)||'[]');
 
  if(!Array.isArray(records))records=[];
@@ -251,31 +286,49 @@ try{
  }));
 
 }catch(e){
+
  records=[];
+
 }
 
+// SAVE RECORDS
+
 function save(){
+
  try{
+
   localStorage.setItem(KEY,JSON.stringify(records));
 
   $('status').textContent=
    '✓ Records saved on this phone';
 
  }catch(e){
+
   $('status').textContent='Save error';
-  alert('Unable to save. Please export a backup.');
+
+  alert('Unable to save. Phone storage may be full.');
+
  }
+
 }
 
+// PROTECT DISPLAYED TEXT
+
 function esc(s){
+
  return String(s||'').replace(/[&<>"']/g,c=>({
+
   '&':'&amp;',
   '<':'&lt;',
   '>':'&gt;',
   '"':'&quot;',
   "'":'&#39;'
+
  }[c]));
+
 }
+
+// GET SEARCHED RECORDS
 
 function getVisibleRecords(){
 
@@ -285,12 +338,20 @@ function getVisibleRecords(){
  const d=$('sd').value;
 
  return records.filter(x=>
+
   String(x.rfid||'').toLowerCase().includes(r)&&
+
   String(x.air||'').toLowerCase().includes(a)&&
+
   String(x.tattoo||'').toLowerCase().includes(t)&&
+
   (!d||x.date===d)
+
  );
+
 }
+
+// DISPLAY TABLE
 
 function render(){
 
@@ -299,22 +360,40 @@ function render(){
  $('count').textContent=list.length;
 
  $('rows').innerHTML=list.map(x=>`
+
  <tr>
+
  <td>${esc(x.rfid)}</td>
+
  <td>${esc(x.air)}</td>
+
  <td>${esc(x.tattoo)}</td>
+
  <td>${esc(x.date)}</td>
+
  <td>${esc(x.comment)}</td>
 
  <td class="no-print actions">
- <button data-edit="${esc(x.id)}">Edit</button>
- <button class="danger" data-del="${esc(x.id)}">Delete</button>
+
+ <button data-edit="${esc(x.id)}">
+ Edit
+ </button>
+
+ <button class="danger" data-del="${esc(x.id)}">
+ Delete
+ </button>
+
  </td>
 
  </tr>
+
  `).join('')||
+
  '<tr><td colspan="6">No records found</td></tr>';
+
 }
+
+// CLEAR INPUT FORM
 
 function clearForm(){
 
@@ -324,43 +403,69 @@ function clearForm(){
  editing=null;
 
  $('add').textContent='+ Add Record';
+
  $('cancel').hidden=true;
+
 }
+
+// ADD OR UPDATE RECORD
 
 $('add').onclick=()=>{
 
  const item={
+
   id:editing||String(Date.now()),
+
   rfid:$('rfid').value.trim(),
+
   air:$('air').value.trim(),
+
   tattoo:$('tattoo').value.trim(),
+
   date:$('date').value,
+
   comment:$('comment').value.trim()
+
  };
 
  if(!item.rfid&&!item.air&&!item.tattoo){
+
   alert('Enter at least an RFID, Air-Tag or Tattoo number.');
+
   return;
+
  }
 
  if(editing){
+
   records=records.map(x=>
    x.id===editing?item:x
   );
+
  }else{
+
   records.push(item);
+
  }
 
  save();
+
  clearForm();
+
  render();
+
 };
 
+// CANCEL EDIT
+
 $('cancel').onclick=clearForm;
+
+// EDIT OR DELETE RECORD
 
 $('rows').onclick=e=>{
 
  const id=e.target.dataset.edit;
+
  const del=e.target.dataset.del;
 
  if(id){
@@ -370,20 +475,26 @@ $('rows').onclick=e=>{
   if(!x)return;
 
   $('rfid').value=x.rfid||'';
+
   $('air').value=x.air||'';
+
   $('tattoo').value=x.tattoo||'';
+
   $('date').value=x.date||'';
+
   $('comment').value=x.comment||'';
 
   editing=id;
 
   $('add').textContent='Save Changes';
+
   $('cancel').hidden=false;
 
   window.scrollTo({
    top:0,
    behavior:'smooth'
   });
+
  }
 
  if(del&&confirm('Delete this record?')){
@@ -391,21 +502,33 @@ $('rows').onclick=e=>{
   records=records.filter(x=>x.id!==del);
 
   save();
+
   render();
+
  }
+
 };
 
+// SEARCH
+
 ['sr','sa','st','sd'].forEach(id=>
+
  $(id).oninput=render
+
 );
+
+// CLEAR SEARCH
 
 $('clear').onclick=()=>{
 
  ['sr','sa','st','sd'].forEach(id=>
+
   $(id).value=''
+
  );
 
  render();
+
 };
 
 // EXPORT CSV - TABLE RECORDS ONLY
@@ -415,30 +538,41 @@ $('csv').onclick=()=>{
  const list=getVisibleRecords();
 
  const headers=[
+
   'RFID',
   'Air-Tag',
   'Tattoo',
   'Entry Date',
   'Comment'
+
  ];
 
  const rows=list.map(x=>[
+
   x.rfid||'',
   x.air||'',
   x.tattoo||'',
   x.date||'',
   x.comment||''
+
  ]);
 
  const csv=[headers,...rows].map(row=>
+
   row.map(value=>
+
    '"'+String(value).replace(/"/g,'""')+'"'
+
   ).join(',')
+
  ).join('\r\n');
 
  const blob=new Blob(
+
   ['\uFEFF'+csv],
+
   {type:'text/csv;charset=utf-8;'}
+
  );
 
  const url=URL.createObjectURL(blob);
@@ -446,11 +580,13 @@ $('csv').onclick=()=>{
  const link=document.createElement('a');
 
  link.href=url;
+
  link.download='RFID-AirTag-Table.csv';
 
  link.click();
 
  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
 };
 
 // PRINT / SAVE PDF - TABLE ONLY
@@ -462,6 +598,10 @@ $('print').onclick=()=>{
  window.print();
 
 };
+
+// INITIAL DISPLAY
+
+render();
 
 </script>
 
