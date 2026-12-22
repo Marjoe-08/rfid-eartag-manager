@@ -256,11 +256,12 @@ th{
 
 }
 
-/* MOBILE DATE FIELD WIDTH FIX */
+/* FIX BOTH DATE FIELDS ON MOBILE */
 
 @media screen and (max-width:600px){
 
- #date{
+ #date,
+ #sd{
   display:block !important;
   width:100% !important;
   max-width:100% !important;
@@ -271,8 +272,9 @@ th{
   box-sizing:border-box !important;
   -webkit-appearance:none;
   appearance:none;
-  border:1px solid #ccd3dd;
-  border-radius:7px;
+  border:1px solid #ccd3dd !important;
+  border-radius:7px !important;
+  font-family:Arial,sans-serif;
   font-size:16px;
  }
 
@@ -282,6 +284,46 @@ th{
   max-width:100% !important;
   min-width:0 !important;
   overflow:hidden;
+ }
+
+}
+
+/* UNIFORM MOBILE INPUT DIMENSIONS */
+
+@media screen and (max-width:600px){
+
+ input,
+ input[type="text"],
+ input[type="date"],
+ textarea{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  height:46px !important;
+  min-height:46px !important;
+  max-height:46px !important;
+  padding:10px 12px !important;
+  margin:5px 0 !important;
+  box-sizing:border-box !important;
+  font-family:Arial,sans-serif !important;
+  font-size:16px !important;
+  border:1px solid #ccd3dd !important;
+  border-radius:7px !important;
+ }
+
+ .date-field{
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  height:56px !important;
+  overflow:hidden;
+ }
+
+ #comment{
+  height:80px !important;
+  min-height:80px !important;
+  max-height:80px !important;
  }
 
 }
