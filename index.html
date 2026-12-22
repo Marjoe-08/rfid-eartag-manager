@@ -6,61 +6,199 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17365d">
 <title>RFID & Air-Tag Manager</title>
+
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;margin:0;background:#f1f4f8;color:#172438}
-header{background:#17365d;color:white;padding:20px}
-main{max-width:1000px;margin:auto;padding:14px}
-section{background:white;border-radius:12px;padding:15px;margin-bottom:15px}
-h2{font-size:19px;margin-top:0}
-input,textarea,button{font:inherit;padding:12px;border-radius:7px;width:100%;margin:5px 0;border:1px solid #ccd3dd}
-button{background:#17365d;color:white;border:0;font-weight:bold;cursor:pointer}
-.secondary{background:#e5eaf1;color:#17365d}
-.danger{background:#a52a2a;color:white}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px 7px;border-bottom:1px solid #ddd;text-align:left}
-th{background:#edf1f6}
-.actions{min-width:100px}
-.actions button{padding:7px;font-size:12px}
+
+body{
+ font-family:Arial,sans-serif;
+ margin:0;
+ background:#f1f4f8;
+ color:#172438;
+}
+
+header{
+ background:#17365d;
+ color:white;
+ padding:20px;
+}
+
+main{
+ max-width:1000px;
+ margin:auto;
+ padding:14px;
+}
+
+section{
+ background:white;
+ border-radius:12px;
+ padding:15px;
+ margin-bottom:15px;
+}
+
+h2{
+ font-size:19px;
+ margin-top:0;
+}
+
+input,textarea,button{
+ font:inherit;
+ padding:12px;
+ border-radius:7px;
+ width:100%;
+ margin:5px 0;
+ border:1px solid #ccd3dd;
+}
+
+button{
+ background:#17365d;
+ color:white;
+ border:0;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.secondary{
+ background:#e5eaf1;
+ color:#17365d;
+}
+
+.danger{
+ background:#a52a2a;
+ color:white;
+}
+
+.tablewrap{
+ overflow-x:auto;
+}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ font-size:13px;
+}
+
+th,td{
+ padding:10px 7px;
+ border-bottom:1px solid #ddd;
+ text-align:left;
+}
+
+th{
+ background:#edf1f6;
+}
+
+.actions{
+ min-width:100px;
+}
+
+.actions button{
+ padding:7px;
+ font-size:12px;
+}
+
 @media print{
- header,.no-print{display:none!important}
- body{background:white}
- main{padding:0}
+ body{
+  background:white;
+  margin:0;
+ }
+
+ header,
+ .no-print{
+  display:none!important;
+ }
+
+ main{
+  max-width:none;
+  margin:0;
+  padding:0;
+ }
+
+ section{
+  display:none!important;
+ }
+
+ #tableSection{
+  display:block!important;
+  padding:0;
+  margin:0;
+  border:0;
+ }
+
+ #tableSection h2{
+  display:block!important;
+  padding:10px;
+ }
+
+ .tablewrap{
+  overflow:visible;
+ }
+
+ table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
+ }
+
+ th,td{
+  border:1px solid #888;
+  padding:7px;
+  color:black;
+ }
+
+ th{
+  background:#e5eaf1!important;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+ }
+
+ #rows tr{
+  break-inside:avoid;
+ }
 }
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>RFID & Air-Tag Manager</h2>
 <div id="status">Your personal tracking database</div>
 </header>
 
 <main>
-<section>
+
+<section class="no-print">
 <h2>Add New Record</h2>
+
 <input id="rfid" placeholder="RFID number">
 <input id="air" placeholder="Air-Tag number">
 <input id="tattoo" placeholder="Tattoo number">
 <input id="date" type="date">
 <textarea id="comment" placeholder="Comment"></textarea>
+
 <button id="add">+ Add Record</button>
 <button class="secondary" id="cancel" hidden>Cancel Edit</button>
 </section>
 
 <section class="no-print">
 <h2>Search Records</h2>
+
 <input id="sr" placeholder="Search RFID">
 <input id="sa" placeholder="Search Air-Tag">
 <input id="st" placeholder="Search Tattoo">
 <input id="sd" type="date">
+
 <button class="secondary" id="clear">Clear Search</button>
 </section>
 
-<section>
+<section id="tableSection">
+
 <h2>Records: <span id="count">0</span></h2>
+
 <div class="tablewrap">
 <table>
+
 <thead>
 <tr>
 <th>RFID</th>
@@ -71,61 +209,93 @@ th{background:#edf1f6}
 <th class="no-print">Actions</th>
 </tr>
 </thead>
+
 <tbody id="rows"></tbody>
+
 </table>
 </div>
+
 </section>
 
 <section class="no-print">
-<h2>Print and Backup</h2>
-<button id="print">Print / Save PDF</button>
-<button class="secondary" id="backup">Export Backup</button>
-<button class="secondary" id="restore">Import Backup</button>
-<input type="file" id="file" accept=".json" hidden>
+<h2>Export and Printing</h2>
+
+<button id="csv">Export CSV (Excel)</button>
+
+<button id="print">Print / Save as PDF</button>
+
+<button class="secondary" id="backup">
+Export JSON Backup
+</button>
+
 </section>
+
 </main>
 
 <script>
+
 const $=id=>document.getElementById(id);
+
 let records=[];
 let editing=null;
+
 const KEY='rfid_airtag_records_v1';
 
 try{
  records=JSON.parse(localStorage.getItem(KEY)||'[]');
+
  if(!Array.isArray(records))records=[];
- records=records.map(x=>({...x,tattoo:x.tattoo||''}));
-}catch(e){records=[];}
+
+ records=records.map(x=>({
+  ...x,
+  tattoo:x.tattoo||''
+ }));
+
+}catch(e){
+ records=[];
+}
 
 function save(){
  try{
   localStorage.setItem(KEY,JSON.stringify(records));
-  $('status').textContent='✓ Records saved on this phone';
+
+  $('status').textContent=
+   '✓ Records saved on this phone';
+
  }catch(e){
-  $('status').textContent='Save error. Please export a backup.';
-  alert('Unable to save. Your phone storage may be full.');
+  $('status').textContent='Save error';
+  alert('Unable to save. Please export a backup.');
  }
 }
 
 function esc(s){
  return String(s||'').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
  }[c]));
 }
 
-function render(){
+function getVisibleRecords(){
+
  const r=$('sr').value.toLowerCase();
  const a=$('sa').value.toLowerCase();
  const t=$('st').value.toLowerCase();
  const d=$('sd').value;
 
- const list=records.filter(x=>
+ return records.filter(x=>
   String(x.rfid||'').toLowerCase().includes(r)&&
   String(x.air||'').toLowerCase().includes(a)&&
   String(x.tattoo||'').toLowerCase().includes(t)&&
   (!d||x.date===d)
  );
+}
+
+function render(){
+
+ const list=getVisibleRecords();
 
  $('count').textContent=list.length;
 
@@ -136,23 +306,30 @@ function render(){
  <td>${esc(x.tattoo)}</td>
  <td>${esc(x.date)}</td>
  <td>${esc(x.comment)}</td>
+
  <td class="no-print actions">
  <button data-edit="${esc(x.id)}">Edit</button>
  <button class="danger" data-del="${esc(x.id)}">Delete</button>
  </td>
+
  </tr>
  `).join('')||
  '<tr><td colspan="6">No records found</td></tr>';
 }
 
 function clearForm(){
- ['rfid','air','tattoo','date','comment'].forEach(id=>$(id).value='');
+
+ ['rfid','air','tattoo','date','comment']
+ .forEach(id=>$(id).value='');
+
  editing=null;
+
  $('add').textContent='+ Add Record';
  $('cancel').hidden=true;
 }
 
 $('add').onclick=()=>{
+
  const item={
   id:editing||String(Date.now()),
   rfid:$('rfid').value.trim(),
@@ -168,7 +345,9 @@ $('add').onclick=()=>{
  }
 
  if(editing){
-  records=records.map(x=>x.id===editing?item:x);
+  records=records.map(x=>
+   x.id===editing?item:x
+  );
  }else{
   records.push(item);
  }
@@ -181,11 +360,14 @@ $('add').onclick=()=>{
 $('cancel').onclick=clearForm;
 
 $('rows').onclick=e=>{
+
  const id=e.target.dataset.edit;
  const del=e.target.dataset.del;
 
  if(id){
+
   const x=records.find(x=>x.id===id);
+
   if(!x)return;
 
   $('rfid').value=x.rfid||'';
@@ -195,71 +377,117 @@ $('rows').onclick=e=>{
   $('comment').value=x.comment||'';
 
   editing=id;
+
   $('add').textContent='Save Changes';
   $('cancel').hidden=false;
-  window.scrollTo({top:0,behavior:'smooth'});
+
+  window.scrollTo({
+   top:0,
+   behavior:'smooth'
+  });
  }
 
  if(del&&confirm('Delete this record?')){
+
   records=records.filter(x=>x.id!==del);
+
   save();
   render();
  }
 };
 
-['sr','sa','st','sd'].forEach(id=>$(id).oninput=render);
+['sr','sa','st','sd'].forEach(id=>
+ $(id).oninput=render
+);
 
 $('clear').onclick=()=>{
- ['sr','sa','st','sd'].forEach(id=>$(id).value='');
+
+ ['sr','sa','st','sd'].forEach(id=>
+  $(id).value=''
+ );
+
  render();
 };
 
-$('print').onclick=()=>window.print();
+// EXPORT CSV - TABLE RECORDS ONLY
 
-$('backup').onclick=()=>{
- const blob=new Blob([JSON.stringify(records,null,2)],{
-  type:'application/json'
- });
+$('csv').onclick=()=>{
+
+ const list=getVisibleRecords();
+
+ const headers=[
+  'RFID',
+  'Air-Tag',
+  'Tattoo',
+  'Entry Date',
+  'Comment'
+ ];
+
+ const rows=list.map(x=>[
+  x.rfid||'',
+  x.air||'',
+  x.tattoo||'',
+  x.date||'',
+  x.comment||''
+ ]);
+
+ const csv=[headers,...rows].map(row=>
+  row.map(value=>
+   '"'+String(value).replace(/"/g,'""')+'"'
+  ).join(',')
+ ).join('\r\n');
+
+ const blob=new Blob(
+  ['\uFEFF'+csv],
+  {type:'text/csv;charset=utf-8;'}
+ );
+
  const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;
- a.download='rfid-airtag-backup.json';
- a.click();
+
+ const link=document.createElement('a');
+
+ link.href=url;
+ link.download='RFID-AirTag-Table.csv';
+
+ link.click();
+
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
-$('restore').onclick=()=>$('file').click();
+// PRINT / SAVE PDF - TABLE ONLY
 
-$('file').onchange=async()=>{
- const f=$('file').files[0];
- if(!f)return;
- try{
-  const imported=JSON.parse(await f.text());
-  if(!Array.isArray(imported))throw Error();
-  if(!imported.every(x=>x&&typeof x==='object'))throw Error();
+$('print').onclick=()=>{
 
-  if(!confirm('Replace all existing records with this backup?'))return;
+ render();
 
-  records=imported.map(x=>({
-   id:String(x.id||Date.now()+Math.random()),
-   rfid:String(x.rfid||''),
-   air:String(x.air||''),
-   tattoo:String(x.tattoo||''),
-   date:String(x.date||''),
-   comment:String(x.comment||'')
-  }));
+ window.print();
 
-  save();
-  render();
-  alert('Backup restored successfully.');
- }catch(e){
-  alert('Invalid backup file.');
- }finally{
-  $('file').value='';
- }
+};
+
+// EXPORT JSON BACKUP
+
+$('backup').onclick=()=>{
+
+ const blob=new Blob(
+  [JSON.stringify(records,null,2)],
+  {type:'application/json'}
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download='rfid-airtag-backup.json';
+
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
 render();
+
 </script>
+
 </body>
 </html>
