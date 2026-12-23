@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17365d">
-<title>RFID & Air-Tag Manager</title>
+<title>RFID & Ear-Tag Manager</title>
 
 <style>
 *{
@@ -320,7 +320,7 @@ th{
 <body>
 
 <header>
-<h2>RFID & Air-Tag Manager</h2>
+<h2>RFID & Ear-Tag Manager</h2>
 <div id="status">Your personal tracking database</div>
 </header>
 
@@ -334,7 +334,7 @@ th{
 
 <input id="rfid" type="text" placeholder="RFID number">
 
-<input id="air" type="text" placeholder="Air-Tag number">
+<input id="ear" type="text" placeholder="Ear-Tag number">
 
 <input id="tattoo" type="text" placeholder="Tattoo number">
 
@@ -360,7 +360,7 @@ Cancel Edit
 
 <input id="sr" type="text" placeholder="Search RFID">
 
-<input id="sa" type="text" placeholder="Search Air-Tag">
+<input id="sa" type="text" placeholder="Search Ear-Tag">
 
 <input id="st" type="text" placeholder="Search Tattoo">
 
@@ -385,7 +385,7 @@ Clear Search
 <thead>
 <tr>
 <th>RFID</th>
-<th>Air-Tag</th>
+<th>Ear-Tag</th>
 <th>Tattoo</th>
 <th>Entry Date</th>
 <th>Comment</th>
@@ -497,7 +497,7 @@ function getVisibleRecords(){
 
   String(x.rfid||'').toLowerCase().includes(r)&&
 
-  String(x.air||'').toLowerCase().includes(a)&&
+  String(x.ear||'').toLowerCase().includes(a)&&
 
   String(x.tattoo||'').toLowerCase().includes(t)&&
 
@@ -521,7 +521,7 @@ function render(){
 
  <td>${esc(x.rfid)}</td>
 
- <td>${esc(x.air)}</td>
+ <td>${esc(x.ear)}</td>
 
  <td>${esc(x.tattoo)}</td>
 
@@ -551,7 +551,7 @@ function render(){
 
 function clearForm(){
 
- ['rfid','air','tattoo','date','comment']
+ ['rfid','ear','tattoo','date','comment']
  .forEach(id=>$(id).value='');
 
  editing=null;
@@ -572,7 +572,7 @@ $('add').onclick=()=>{
 
   rfid:$('rfid').value.trim(),
 
-  air:$('air').value.trim(),
+  ear:$('ear').value.trim(),
 
   tattoo:$('tattoo').value.trim(),
 
@@ -582,9 +582,9 @@ $('add').onclick=()=>{
 
  };
 
- if(!item.rfid&&!item.air&&!item.tattoo){
+ if(!item.rfid&&!item.ear&&!item.tattoo){
 
-  alert('Enter at least an RFID, Air-Tag or Tattoo number.');
+  alert('Enter at least an RFID, Ear-Tag or Tattoo number.');
 
   return;
 
@@ -630,7 +630,7 @@ $('rows').onclick=e=>{
 
   $('rfid').value=x.rfid||'';
 
-  $('air').value=x.air||'';
+  $('ear').value=x.ear||'';
 
   $('tattoo').value=x.tattoo||'';
 
@@ -689,7 +689,7 @@ $('csv').onclick=()=>{
 
  const headers=[
   'RFID',
-  'Air-Tag',
+  'Ear-Tag',
   'Tattoo',
   'Entry Date',
   'Comment'
@@ -697,7 +697,7 @@ $('csv').onclick=()=>{
 
  const rows=list.map(x=>[
   x.rfid||'',
-  x.air||'',
+  x.ear||'',
   x.tattoo||'',
   x.date||'',
   x.comment||''
@@ -722,7 +722,7 @@ $('csv').onclick=()=>{
 
  link.href=url;
 
- link.download='RFID-AirTag-Table.csv';
+ link.download='RFID-EarTag-Table.csv';
 
  link.click();
 
