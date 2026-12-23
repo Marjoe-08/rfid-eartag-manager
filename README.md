@@ -1,1 +1,1 @@
-# rfid-airtag-manager
+# rfid-eartag-manager
